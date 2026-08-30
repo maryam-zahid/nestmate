@@ -1,48 +1,61 @@
 "use client";
 
 import { useRef } from "react";
+
+import {
+  Bell,
+  ClipboardCheck,
+  History,
+  ReceiptText,
+  Scale,
+  ShoppingCart,
+} from "lucide-react";
+
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+
+import FeatureCard from "@/components/ui/feature-card";
+import SectionHeading from "@/components/ui/section-heading";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const features = [
   {
-    number: "01",
-    title: "Expenses that make sense",
+    icon: ReceiptText,
+    title: "Shared Expenses",
     description:
-      "Track who paid, choose who shares the expense, and split it equally, exactly, by percentage, or by shares.",
+      "Add expenses, record who paid, and split costs clearly between the household members involved.",
   },
   {
-    number: "02",
-    title: "Know who owes whom",
+    icon: Scale,
+    title: "Balances & Settlements",
     description:
-      "NestMate calculates household balances automatically so everyone knows what they owe and what they are owed.",
+      "See who owes whom and record settlements when roommates pay each other back.",
   },
   {
-    number: "03",
-    title: "Chores without reminders",
+    icon: ClipboardCheck,
+    title: "Household Chores",
     description:
-      "Create, assign, repeat, rotate, and complete household responsibilities with a clear history.",
+      "Assign responsibilities, set due dates, and organize recurring household chores.",
   },
   {
-    number: "04",
-    title: "One shared shopping list",
+    icon: ShoppingCart,
+    title: "Shared Shopping",
     description:
-      "Add what the house needs, see changes instantly, and know when another roommate has purchased it.",
+      "Keep one shared shopping list where members can add items and mark purchases.",
   },
   {
-    number: "05",
-    title: "Real-time household updates",
+    icon: Bell,
+    title: "Real-time Updates",
     description:
-      "Important changes appear immediately so roommates stay synchronized without another WhatsApp thread.",
+      "Keep everyone synchronized when expenses, chores, settlements, or shopping items change.",
   },
   {
-    number: "06",
-    title: "A history everyone can understand",
+    icon: History,
+    title: "Activity History",
     description:
-      "See important household activity in one chronological feed instead of searching through old messages.",
+      "See important household activity so everyone knows what changed and who updated it.",
   },
 ];
 
@@ -51,72 +64,152 @@ export default function FeaturesSection() {
 
   useGSAP(
     () => {
-      gsap.from(".features-copy", {
+      const cards = gsap.utils.toArray<HTMLElement>(".feature-card");
+
+      /*
+       * Main section entrance timeline
+       */
+      const timeline = gsap.timeline({
         scrollTrigger: {
-          trigger: ".features-copy",
-          start: "top 80%",
+          trigger: sectionRef.current,
+          start: "top 72%",
+          once: true,
         },
-        y: 55,
-        opacity: 0,
-        duration: 0.85,
-        ease: "power3.out",
       });
 
-      gsap.from(".feature-card", {
-        scrollTrigger: {
-          trigger: ".features-grid",
-          start: "top 82%",
-        },
-        y: 55,
-        opacity: 0,
-        stagger: 0.1,
-        duration: 0.8,
-        ease: "power3.out",
+      timeline
+        .from(".features-heading", {
+          y: 30,
+          opacity: 0,
+          duration: 0.7,
+          ease: "power3.out",
+        })
+        .from(
+          cards,
+          {
+            y: 24,
+            opacity: 0,
+            scale: 0.985,
+            duration: 0.55,
+            stagger: 0.07,
+            ease: "power3.out",
+          },
+          "-=0.3"
+        );
+
+      /*
+       * Card micro-interactions
+       *
+       * GSAP is used here instead of putting
+       * unnecessary scroll animation everywhere.
+       */
+      cards.forEach((card) => {
+        const icon = card.querySelector(".feature-icon");
+        const arrow = card.querySelector(".feature-arrow");
+
+        const hoverTimeline = gsap.timeline({
+          paused: true,
+        });
+
+        hoverTimeline
+          .to(
+            card,
+            {
+              y: -5,
+              duration: 0.24,
+              ease: "power2.out",
+            },
+            0
+          )
+          .to(
+            icon,
+            {
+              scale: 1.08,
+              rotation: -3,
+              duration: 0.24,
+              ease: "power2.out",
+            },
+            0
+          )
+          .to(
+            arrow,
+            {
+              x: 3,
+              y: -3,
+              color: "#5B3DF5",
+              duration: 0.24,
+              ease: "power2.out",
+            },
+            0
+          );
+
+        const enter = () => hoverTimeline.play();
+        const leave = () => hoverTimeline.reverse();
+
+        card.addEventListener("mouseenter", enter);
+        card.addEventListener("mouseleave", leave);
+
+        return () => {
+          card.removeEventListener("mouseenter", enter);
+          card.removeEventListener("mouseleave", leave);
+        };
       });
     },
-    { scope: sectionRef }
+    {
+      scope: sectionRef,
+    }
   );
 
   return (
     <section
       ref={sectionRef}
       id="features"
-      className="bg-white py-24 md:py-32"
+      className="
+        overflow-hidden
+        bg-white
+        py-20
+        md:py-22
+        lg:py-24
+      "
     >
-      <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <div className="features-copy mx-auto max-w-3xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
-            Everything your home needs
-          </p>
-
-          <h2 className="mt-5 text-4xl font-semibold tracking-[-0.035em] text-neutral-950 md:text-6xl">
-            Less chasing. More clarity.
-          </h2>
-
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-neutral-600 md:text-lg">
-            Everyday shared-living tasks become visible, understandable, and
-            easier for everyone to manage.
-          </p>
+      <div
+        className="
+          mx-auto
+          w-full
+          max-w-[1120px]
+          px-5
+          md:px-6
+        "
+      >
+        {/* Heading */}
+        <div className="features-heading">
+          <SectionHeading
+            eyebrow="Everything In One Place"
+            title="One home. One shared system."
+            description="From splitting expenses to keeping chores and shopping organized, NestMate gives everyone a clear view of what is happening at home."
+            maxWidth="720px"
+          />
         </div>
 
-        <div className="features-grid mt-16 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {/* Features */}
+        <div
+          className="
+            features-grid
+            mt-10
+            grid
+            items-stretch
+            gap-3.5
+            md:grid-cols-2
+            lg:mt-11
+          "
+        >
           {features.map((feature) => (
-            <article
-              key={feature.number}
-              className="feature-card group min-h-[270px] rounded-3xl border border-neutral-200 bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-neutral-900/5"
-            >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-sm font-semibold text-blue-600">
-                {feature.number}
-              </div>
-
-              <h3 className="mt-8 text-xl font-semibold tracking-tight text-neutral-950">
-                {feature.title}
-              </h3>
-
-              <p className="mt-4 leading-7 text-neutral-600">
-                {feature.description}
-              </p>
-            </article>
+            <FeatureCard
+              key={feature.title}
+              icon={feature.icon}
+              title={feature.title}
+              description={feature.description}
+            />
           ))}
         </div>
       </div>

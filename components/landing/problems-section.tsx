@@ -1,17 +1,48 @@
 "use client";
 
 import { useRef } from "react";
+
+import {
+  CircleDollarSign,
+  ClipboardCheck,
+  ReceiptText,
+  ShoppingCart,
+} from "lucide-react";
+
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
+import InfoCard from "@/components/ui/info-card";
+import SectionHeading from "@/components/ui/section-heading";
+
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const problems = [
-  "Who paid the electricity bill?",
-  "How much does everyone owe?",
-  "Whose turn is it to clean?",
-  "Who bought the groceries?",
+  {
+    icon: CircleDollarSign,
+    title: "Who owes whom?",
+    description:
+      "Shared bills quickly become confusing when everyone pays for different things.",
+  },
+  {
+    icon: ReceiptText,
+    title: "Who paid the bill?",
+    description:
+      "Important expenses often get buried inside chats, notes, and old messages.",
+  },
+  {
+    icon: ClipboardCheck,
+    title: "Whose turn is it?",
+    description:
+      "Household chores are easy to forget when responsibilities are not clearly assigned.",
+  },
+  {
+    icon: ShoppingCart,
+    title: "What do we still need?",
+    description:
+      "Shopping gets repeated or forgotten when everyone keeps a separate list.",
+  },
 ];
 
 export default function ProblemsSection() {
@@ -19,68 +50,64 @@ export default function ProblemsSection() {
 
   useGSAP(
     () => {
-      gsap.from(".problem-heading", {
-        scrollTrigger: {
-          trigger: ".problem-heading",
-          start: "top 82%",
+      gsap.fromTo(
+        ".problems-heading",
+        {
+          y: 28,
+          opacity: 0,
         },
-        y: 50,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out",
-      });
-
-      gsap.from(".problem-card", {
-        scrollTrigger: {
-          trigger: ".problem-grid",
-          start: "top 82%",
-        },
-        y: 45,
-        opacity: 0,
-        stagger: 0.12,
-        duration: 0.75,
-        ease: "power3.out",
-      });
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.75,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 80%",
+            once: true,
+          },
+        }
+      );
     },
-    { scope: sectionRef }
+    {
+      scope: sectionRef,
+    }
   );
 
   return (
     <section
       ref={sectionRef}
-      id="experience"
-      className="bg-[#F8FAFC] py-24 md:py-32"
+      id="about"
+      className="overflow-hidden bg-[#FAFAFC] py-24 md:py-28 lg:py-32"
     >
-      <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <div className="problem-heading max-w-3xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
-            One shared home
-          </p>
-
-          <h2 className="mt-5 text-4xl font-semibold tracking-[-0.035em] text-neutral-950 md:text-6xl">
-            Shared living should not feel like project management.
-          </h2>
-
-          <p className="mt-6 max-w-2xl text-base leading-7 text-neutral-600 md:text-lg">
-            NestMate brings the everyday responsibilities of living together
-            into one calm, understandable space.
-          </p>
+      <div className="mx-auto w-full max-w-[1240px] px-5 md:px-6">
+        <div className="problems-heading">
+          <SectionHeading
+            eyebrow="The Everyday Problem"
+            title="Living together should not feel complicated."
+            description="Roommates often manage household responsibilities through messages, spreadsheets, notes, and memory. NestMate brings those everyday responsibilities into one shared place."
+            maxWidth="780px"
+          />
         </div>
 
-        <div className="problem-grid mt-14 grid gap-4 sm:grid-cols-2">
-          {problems.map((problem, index) => (
-            <article
-              key={problem}
-              className="problem-card group rounded-3xl border border-neutral-200 bg-white p-7 transition-transform duration-300 hover:-translate-y-1"
-            >
-              <span className="text-sm font-medium text-blue-600">
-                0{index + 1}
-              </span>
-
-              <p className="mt-8 max-w-md text-xl font-medium leading-8 text-neutral-900 md:text-2xl">
-                {problem}
-              </p>
-            </article>
+        <div
+          className="
+            mt-14
+            grid
+            items-stretch
+            gap-4
+            sm:grid-cols-2
+            lg:mt-16
+            lg:grid-cols-4
+          "
+        >
+          {problems.map((problem) => (
+            <InfoCard
+              key={problem.title}
+              icon={problem.icon}
+              title={problem.title}
+              description={problem.description}
+            />
           ))}
         </div>
       </div>
